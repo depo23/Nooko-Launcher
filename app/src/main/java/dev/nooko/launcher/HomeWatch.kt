@@ -20,6 +20,7 @@ fun stockHomes(found: List<HomeEntry>): Map<String, Set<String>> =
  */
 class HomeWatch(private val fire: Boolean, private val homes: () -> Map<String, Set<String>>) {
     private var settingsMayFollow = false
+    private var appstoreMayFollow = false
     private var lastJump = -JUMP_GAP_MS
     private var waitingPkg: String? = null
     private var launchedAt = -LAUNCH_WAIT_MS
@@ -43,8 +44,11 @@ class HomeWatch(private val fire: Boolean, private val homes: () -> Map<String, 
             if (pkg != ATV) launchedAt = -LAUNCH_WAIT_MS // what Nooko Launcher started is on screen
             // Fire OS shows its home on the way into (and out of) Amazon Settings, then Settings on top.
             settingsMayFollow = pkg == ATV || pkg.startsWith(AMAZON_SETTINGS)
+            appstoreMayFollow = pkg == APPSTORE
             return null
         }
+        // Fire OS opens the Appstore inside Amazon's home (its Apps tab): that home is the Appstore, not a Home press.
+        if (fire && appstoreMayFollow && pkg == AMAZON) { appstoreMayFollow = false; return null }
         if (now - lastJump < JUMP_GAP_MS) return KEEP // one Home press sends several of these
         lastJump = now
         if (!fire) return 0
@@ -76,6 +80,7 @@ class HomeWatch(private val fire: Boolean, private val homes: () -> Map<String, 
         private const val OLD_AMAZON = "com.amazon.firelauncher"
         private const val XIAOMI = "com.mitv.tvhome"
         private const val AMAZON_SETTINGS = "com.amazon.tv.settings"
+        private const val APPSTORE = "com.amazon.venezia"
         private const val JUMP_GAP_MS = 600L
         const val SETTINGS_WAIT_MS = 550L
         const val LAUNCH_WAIT_MS = 3_000L
