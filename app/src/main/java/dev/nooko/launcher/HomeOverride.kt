@@ -128,9 +128,9 @@ class HomeOverride : AccessibilityService() {
     private val jump = Runnable { watch.jumped(); goHome() }
 
     /** Nooko Launcher (the home screen or a remote key) starts an activity: see [HomeWatch.launched]. */
-    fun launched() = watch.launched(SystemClock.uptimeMillis())
+    fun launched(target: String? = null) = watch.launched(SystemClock.uptimeMillis(), target)
 
-    override fun startActivity(intent: Intent?) { launched(); super.startActivity(intent) }
+    override fun startActivity(intent: Intent?) { launched(intent?.component?.packageName ?: intent?.`package`); super.startActivity(intent) }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) {
         if (e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return

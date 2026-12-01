@@ -26,8 +26,7 @@ class HomeWatchTest {
     // The Appstore hands over to Amazon's home (Apps tab) at once; that must stay. The next Home press still jumps.
     @Test fun appstoreOpensInAmazonHomeWithoutAJump() {
         val w = watch()
-        w.launched(900)
-        assertNull(w.opened("com.amazon.venezia", "com.amazon.venezia.launcher.AppstoreLauncherActivity", 1_000))
+        w.launched(900, "com.amazon.venezia")
         assertNull(w.opened(amazon, amazonHome, 1_100))
         assertEquals(0L, w.opened(amazon, amazonHome, 5_000))
     }

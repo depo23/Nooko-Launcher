@@ -462,7 +462,7 @@ class MainActivity : Activity() {
 
     // Every launch from the home screen goes through here, so Fire TV's Home watch knows Amazon's home may show first.
     override fun startActivity(intent: Intent?, options: Bundle?) {
-        HomeOverride.running?.launched()
+        HomeOverride.running?.launched(intent?.component?.packageName ?: intent?.`package`)
         super.startActivity(intent, options)
     }
 

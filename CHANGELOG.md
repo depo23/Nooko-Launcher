@@ -16,7 +16,7 @@ Put changes that are not released under `## Unreleased`. Rename that heading to 
 
 ## 1.2.1
 
-- **The Appstore opens on Fire TV.** Fire OS shows the Appstore inside Amazon's home screen. Nooko Launcher no longer sends you back from it. Press Home to come back.
+- **The Appstore opens on Fire TV.** Fire OS shows the Appstore inside Amazon's home screen. Nooko Launcher no longer sends you back from it. Press Home to come back. Turn off other apps that redirect Home first.
 
 ## 1.2.0
 
