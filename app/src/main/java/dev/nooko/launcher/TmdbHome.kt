@@ -276,7 +276,6 @@ internal fun MainActivity.showBillboard(i: Int, first: Boolean = false) {
 internal fun MainActivity.changeBillboard(h: Tmdb.Hero, d: Tmdb.Details?, bmp: Bitmap?, first: Boolean) {
     val soft = ValueAnimator.areAnimatorsEnabled()
     if (bmp != null) {
-        if (heroFull()) applyTmdbGlass(bmp) // only when the hero is actually the background behind the icons
         val into = if (bbFront) heroBgA else heroBgB
         val out = if (bbFront) heroBgB else heroBgA
         into.setImageBitmap(bmp)

@@ -416,7 +416,6 @@ class MainActivity : Activity() {
     internal lateinit var allAppsGrid: GridLayout
     internal lateinit var wifi: ImageView
     internal lateinit var glass: GlassLayer // paints the blurred wallpaper under glass tiles
-    internal lateinit var topGlass: GlassLayer // paints the blurred TMDB backdrop under the top icon row
     internal fun glassReady() = ::glass.isInitialized // false until the screen is built
 
     internal var resumed = false
@@ -480,8 +479,6 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         glass = GlassLayer(this)
         findViewById<ViewGroup>(R.id.root).addView(glass, 3, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        topGlass = GlassLayer(this)
-        findViewById<ViewGroup>(R.id.root).addView(topGlass, 4, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         for (id in intArrayOf(R.id.appScroll, R.id.watchScroll, R.id.allApps)) findViewById<View>(id).setOnScrollChangeListener { _, _, _, _, _ -> glass.kick(150) }
         appRow = findViewById(R.id.appRow)
         watchRow = findViewById(R.id.watchRow)
@@ -571,18 +568,9 @@ class MainActivity : Activity() {
             setOnFocusChangeListener { v, focused ->
                 if (focused) lastTop = v
                 (background as LayerDrawable).getDrawable(0).alpha = if (focused) 0 else 255 // on its disc it needs none
-                // With glass a lit icon sits on a glass disc: the frost, its light and the backdrop's tint. The
-                // TMDB hero is the one actually behind it when Home shows it full screen; otherwise it's the wallpaper.
-                val useTmdb = heroFull() && tmdbGlassReady
-                val look = if (useTmdb) topGlassLook() else glassLook()
-                val disc = look.active != null
-                ring.setColor(if (!focused) 0 else if (disc) look.tile(lit = true) else if (dark) DARK_CARD_LIT[0] else Color.WHITE)
-                val onto = if (useTmdb) topGlass else glass
-                val off = if (useTmdb) glass else topGlass
-                off.remove(v)
-                if (focused && disc) onto.add(v, v.width / 2f) else onto.remove(v)
-                if (disc) onto.kick(260) // the disc grows with the icon
-                setColorFilter(if (focused) fg else iconInk)
+                // A dark disc, not a lit one: whatever is behind the icon, this keeps it readable.
+                ring.setColor(if (focused) 0x99000000.toInt() else 0)
+                setColorFilter(if (focused) Color.WHITE else iconInk)
                 animate().scaleX(if (focused) 1.15f else 1f).scaleY(if (focused) 1.15f else 1f)
                     .setDuration(160).setInterpolator(DECELERATE).start()
             }
@@ -1475,40 +1463,6 @@ class MainActivity : Activity() {
 
     /** The shown picture (a video's first frame) as [glassScreen] pixels, not blurred; null for a plain background. */
     internal var glassPixels: IntArray? = null
-
-    /** The TMDB hero backdrop's mean colour, for [topGlassLook]'s tint; [GLASS_GREY] until one has loaded. */
-    private var tmdbHue: Int = GLASS_GREY
-
-    /** Whether a TMDB hero backdrop has loaded yet: the top icon row stays off the glass until it has one to show. */
-    private var tmdbGlassReady = false
-
-    /** The look for the top icon row: always a picture (the TMDB backdrop), tinted with its own mean colour. */
-    private fun topGlassLook() = GlassLook(glassStyle(), dark, if (tmdbGlassReady) Backdrop.PICTURE else Backdrop.PLAIN, tmdbHue,
-        coloured = prefs.getString("theme", null) == "wallpaper")
-
-    private var tmdbGlassLoad = 0
-
-    /** Feeds the TMDB hero backdrop into [topGlass], off the UI thread, so the top icon row blurs the hero picture. */
-    internal fun applyTmdbGlass(bmp: Bitmap) {
-        val load = ++tmdbGlassLoad
-        io.execute {
-            val screen = glassScreen(bmp, ground)
-            val sharp = if (glassStyle() == GlassStyle.CLEAR) glassSharp(bmp, ground) else null
-            val hue = meanColour(screen)
-            ui.post {
-                if (isDestroyed || load != tmdbGlassLoad) return@post
-                tmdbHue = hue
-                tmdbGlassReady = true
-                val look = topGlassLook()
-                topGlass.lens = look.lens
-                topGlass.grain = look.active?.grain == true
-                topGlass.edge = look.active?.edge ?: 0
-                topGlass.shade = look.active?.shade ?: 0
-                topGlass.setSharp(sharp?.takeIf { look.active == GlassStyle.CLEAR }, io)
-                topGlass.setBlur(look.active?.let { glassBlur(screen, it.radius, look.dark) })
-            }
-        }
-    }
 
     /** A card that is Frosted whatever the Glass setting is (see [homePopup]). */
     private var frostedCard: java.lang.ref.WeakReference<GlassDrawable>? = null

@@ -14,6 +14,11 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 1.2.3
+
+- **All apps shows banners.** With banner icons on, the All apps grid shows the same banners as the home row, not icons and names.
+- **Clearer top icons.** A selected icon in the top row now sits on a plain dark circle, so it stays readable over any picture.
+
 ## 1.2.2
 
 - **Top icons match the full-screen picture.** With the fullscreen TMDB picture on, the top icons' glass now shows that picture, not the wallpaper behind it.

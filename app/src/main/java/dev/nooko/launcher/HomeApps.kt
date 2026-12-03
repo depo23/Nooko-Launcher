@@ -323,7 +323,8 @@ internal fun MainActivity.bannerTile(a: App): View? {
     return col
 }
 
-/** The home row shows marks only by default (see rowNames); the All apps grid always labels them. */
+/** The home row shows marks only by default (see rowNames); the All apps grid labels them, unless banners are on
+ * (see [openAllApps]), where it matches the row and shows the banner alone. */
 internal fun MainActivity.appTile(a: App, labeled: Boolean = true, window: Boolean = false): View {
     if (!labeled && !window && isBannerStyle(iconStyle())) bannerTile(a)?.let { it.contentDescription = a.label; return it }
     val logo = LOGOS[a.pkg]
@@ -552,10 +553,11 @@ internal fun MainActivity.openAllApps(recent: Boolean = false, at: Int = -1) {
     } else {
         val gap = dp(10)
         val width = (resources.displayMetrics.widthPixels - dp(96) - gap * 5) / 6
+        val banner = isBannerStyle(iconStyle())
         for (a in list) {
-            allAppsGrid.addView(appTile(a), GridLayout.LayoutParams().apply {
+            allAppsGrid.addView(appTile(a, labeled = !banner), GridLayout.LayoutParams().apply {
                 this.width = width
-                height = dp(76)
+                height = if (banner) width * 9 / 16 else dp(76)
                 setMargins(0, 0, gap, gap)
             })
         }
