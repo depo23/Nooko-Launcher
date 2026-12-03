@@ -14,6 +14,10 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 1.2.2
+
+- **Top icons match the full-screen picture.** With the fullscreen TMDB picture on, the top icons' glass now shows that picture, not the wallpaper behind it.
+
 ## 1.2.1
 
 - **The Appstore opens on Fire TV.** Fire OS shows the Appstore inside Amazon's home screen. Nooko Launcher no longer sends you back from it. Press Home to come back. Turn off other apps that redirect Home first.
