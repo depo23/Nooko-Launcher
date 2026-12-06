@@ -14,6 +14,10 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 1.2.4
+
+- **The TMDB picture shows at once.** With it on, Nooko Launcher now keeps last session's cards. It shows them right away on start, before it asks TMDB for new ones.
+
 ## 1.2.3
 
 - **All apps shows banners.** With banner icons on, the All apps grid shows the same banners as the home row, not icons and names.

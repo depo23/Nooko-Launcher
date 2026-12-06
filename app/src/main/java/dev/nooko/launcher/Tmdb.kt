@@ -2,6 +2,7 @@ package dev.nooko.launcher
 
 import android.content.Context
 import android.util.AtomicFile
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -40,6 +41,41 @@ internal object Tmdb {
     data class Hero(val id: Int, val type: String, val title: String, val overview: String, val backdrop: String, val score: Double = 0.0) {
         /** TMDB's user score out of ten, as a short label; nothing for a title with no votes yet. */
         fun scoreLabel(): String? = if (score > 0.0) String.format(Locale.ROOT, "★ %.1f", score) else null
+    }
+
+    private fun heroCacheFile(context: Context) = AtomicFile(File(context.noBackupFilesDir, "tmdb-hero-cache"))
+
+    /** Last session's hero cards, so the picture is already there on a cold start instead of a blank wait for the network.
+     * Empty in another language: titles and synopses are in the language they were fetched in. */
+    fun loadHeroCache(context: Context): List<Hero> = try {
+        val json = JSONObject(heroCacheFile(context).readFully().decodeToString())
+        if (json.optString("lang") != language()) emptyList()
+        else {
+            val arr = json.getJSONArray("list")
+            (0 until arr.length()).map { i ->
+                val h = arr.getJSONObject(i)
+                Hero(h.getInt("id"), h.getString("type"), h.getString("title"), h.optString("overview"), h.getString("backdrop"), h.optDouble("score", 0.0))
+            }
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    /** Kept after every refresh, so the next cold start can show it at once; see [loadHeroCache]. */
+    fun saveHeroCache(context: Context, list: List<Hero>) {
+        val file = heroCacheFile(context)
+        val output = file.startWrite()
+        try {
+            val arr = JSONArray()
+            for (h in list) arr.put(JSONObject().apply {
+                put("id", h.id); put("type", h.type); put("title", h.title)
+                put("overview", h.overview); put("backdrop", h.backdrop); put("score", h.score)
+            })
+            output.write(JSONObject().apply { put("lang", language()); put("list", arr) }.toString().toByteArray())
+            file.finishWrite(output)
+        } catch (e: IOException) {
+            file.failWrite(output)
+        }
     }
 
     /**

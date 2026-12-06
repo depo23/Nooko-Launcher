@@ -145,6 +145,9 @@ internal fun MainActivity.refreshHero() {
         exitFull()
         return
     }
+    if (heroList.isEmpty()) { // cold start: last session's cards at once, instead of the wallpaper while the network is asked
+        Tmdb.loadHeroCache(this).takeIf { it.isNotEmpty() }?.let { heroList = it; buildHero() }
+    }
     if (heroList.isNotEmpty() && System.currentTimeMillis() - heroAt < HERO_TTL_MS) {
         if (if (heroFull()) billboard.visibility != View.VISIBLE else heroRow.childCount == 0) buildHero()
         return
@@ -171,6 +174,7 @@ internal fun MainActivity.refreshHero() {
             heroAt = System.currentTimeMillis()
             buildHero()
         }
+        Tmdb.saveHeroCache(this, list) // next cold start shows this, not last session's
     }
 }
 
