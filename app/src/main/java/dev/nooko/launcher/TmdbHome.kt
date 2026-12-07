@@ -172,9 +172,11 @@ internal fun MainActivity.refreshHero() {
             if (isDestroyed) return@post
             heroList = list
             heroAt = System.currentTimeMillis()
-            buildHero()
+            // Only touch the row while Home is actually on screen: an app opened while this fetch was in flight
+            // owns focus now, and rebuilding the row here would steal it back. The next refreshHero() paints it.
+            if (resumed) buildHero()
         }
-        Tmdb.saveHeroCache(this, list) // next cold start shows this, not last session's
+        if (list.isNotEmpty()) Tmdb.saveHeroCache(this, list) // next cold start shows this, not last session's; keep the good cache on an empty answer
     }
 }
 

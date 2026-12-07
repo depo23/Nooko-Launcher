@@ -14,6 +14,11 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 1.2.5
+
+- **The TMDB picture loads again after a restart.** An empty answer from TMDB no longer overwrites the saved cards, so the cold-start picture shows again.
+- **Opening an app stays smooth.** The TMDB row no longer rebuilds itself after you have already left Home, so it can't pull focus back from the app you opened.
+
 ## 1.2.4
 
 - **The TMDB picture shows at once.** With it on, Nooko Launcher now keeps last session's cards. It shows them right away on start, before it asks TMDB for new ones.
