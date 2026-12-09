@@ -288,6 +288,19 @@ internal fun MainActivity.pickTmdbRegion(focus: Int = 0) {
     }
 }
 
+/** Which TMDB categories feed the row: films, series, or both. Each has a switch; at least one stays on. */
+internal fun MainActivity.pickTmdbCategories(focus: Int = 0) {
+    val on = settings.tmdbCategories
+    showPage(getString(R.string.tmdb_categories), listOf("movie" to R.string.tmdb_movie, "tv" to R.string.tmdb_series).mapIndexed { i, (cat, name) ->
+        page(getString(name), toggle(cat in on)) {
+            val next = if (cat in on) on - cat else on + cat
+            if (next.isNotEmpty()) settings.tmdbCategories = next
+            settingsTmdbChanged()
+            pickTmdbCategories(i)
+        }
+    }, focus) { renderSettings(R.string.tmdb_categories) }
+}
+
 /** The streaming services TMDB lists in your country, live, with their logos. OK switches the ones you pay for on or off; only those show on a title. */
 internal fun MainActivity.pickTmdbServices(all: Boolean = false) {
     val key = Tmdb.key(this) ?: return toast(getString(R.string.tmdb_needs_key), long = true)

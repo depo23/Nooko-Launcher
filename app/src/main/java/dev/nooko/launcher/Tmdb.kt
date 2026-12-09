@@ -78,6 +78,56 @@ internal object Tmdb {
         }
     }
 
+    private fun detailsCacheFile(context: Context) = AtomicFile(File(context.noBackupFilesDir, "tmdb-details-cache"))
+
+    /** The cached [Details] for the given ids ("${type}${id}"), so the fullscreen billboard can paint a cached title's genres,
+     * cast and services without waiting on a network call. Missing or unreadable ids are left out, not defaulted. */
+    fun loadDetailsCache(context: Context, ids: List<String>): Map<String, Details> = try {
+        val json = JSONObject(detailsCacheFile(context).readFully().decodeToString())
+        val map = HashMap<String, Details>()
+        for (id in ids) json.optJSONObject(id)?.let { map[id] = parseDetailsCacheEntry(it) }
+        map
+    } catch (_: Exception) {
+        emptyMap()
+    }
+
+    /** Kept after every title's details load, trimmed to the current hero list so it can't grow without bound. */
+    fun saveDetailsCache(context: Context, entries: Map<String, Details>) {
+        val file = detailsCacheFile(context)
+        val output = file.startWrite()
+        try {
+            val json = JSONObject()
+            for ((id, d) in entries) json.put(id, JSONObject().apply {
+                put("year", d.year); put("director", d.director)
+                put("genres", JSONArray(d.genres)); put("cast", JSONArray(d.cast))
+                put("providers", JSONArray().apply {
+                    for (p in d.providers) put(JSONObject().apply { put("name", p.name); put("logo", p.logo); put("id", p.id); put("mine", p.mine) })
+                })
+                put("rentOnly", d.rentOnly); put("region", d.region); put("failed", d.failed)
+                put("runtime", d.runtime); put("seasons", d.seasons); put("episodes", d.episodes)
+            })
+            output.write(json.toString().toByteArray())
+            file.finishWrite(output)
+        } catch (e: IOException) {
+            file.failWrite(output)
+        }
+    }
+
+    private fun parseDetailsCacheEntry(j: JSONObject): Details {
+        val genres = j.optJSONArray("genres")
+        val cast = j.optJSONArray("cast")
+        val providers = j.optJSONArray("providers")
+        return Details(
+            year = j.optString("year"), director = j.optString("director"),
+            genres = (0 until (genres?.length() ?: 0)).map { genres!!.getString(it) },
+            cast = (0 until (cast?.length() ?: 0)).map { cast!!.getString(it) },
+            providers = (0 until (providers?.length() ?: 0)).map { i ->
+                providers!!.getJSONObject(i).let { Provider(it.getString("name"), it.getString("logo"), it.optInt("id"), it.optBoolean("mine")) }
+            },
+            rentOnly = j.optBoolean("rentOnly"), region = j.optString("region"), failed = j.optBoolean("failed"),
+            runtime = j.optInt("runtime"), seasons = j.optInt("seasons"), episodes = j.optInt("episodes"))
+    }
+
     /**
      * 30 of this week's trending films and shows that have a backdrop, in a new random order each time. TMDB gives 20 a page,
      * so the first five pages are read (100) and 30 are picked from them: a wider pool, so the row changes more from one refresh to the next.

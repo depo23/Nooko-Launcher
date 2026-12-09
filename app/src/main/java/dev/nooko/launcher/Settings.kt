@@ -22,6 +22,11 @@ internal class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getStringSet("tmdb_svc_ids", emptySet())!!
         set(v) = prefs.edit().putStringSet("tmdb_svc_ids", v).apply()
 
+    /** The TMDB categories (movie, tv) allowed in the row; both are on until you turn one off. At least one stays on. */
+    var tmdbCategories: Set<String>
+        get() = prefs.getStringSet("tmdb_cats", setOf("movie", "tv"))!!
+        set(v) = prefs.edit().putStringSet("tmdb_cats", v.ifEmpty { setOf("movie", "tv") }).apply()
+
     /** Your own Watch Next list in place of the trending titles. */
     var watchNextOn: Boolean
         get() = prefs.getBoolean("wn_on", false)

@@ -14,6 +14,13 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 1.2.6
+
+- **TMDB categories.** Select Films, Series or both for the TMDB row, under TMDB artwork.
+- **The full-screen picture shows at once.** Its details (genres, cast, services) are cached too now, so a cached title no longer waits on TMDB before it shows.
+- **A second focus leak fixed.** The full-screen picture could still steal focus back after you opened an app, if its details arrived just after you left. Fixed.
+- **Clearer name.** The Android TV row is now called Continue Watching.
+
 ## 1.2.5
 
 - **The TMDB picture loads again after a restart.** An empty answer from TMDB no longer overwrites the saved cards, so the cold-start picture shows again.

@@ -146,7 +146,9 @@ internal fun MainActivity.refreshHero() {
         return
     }
     if (heroList.isEmpty()) { // cold start: last session's cards at once, instead of the wallpaper while the network is asked
-        Tmdb.loadHeroCache(this).takeIf { it.isNotEmpty() }?.let { heroList = it; buildHero() }
+        Tmdb.loadHeroCache(this).filter { it.type in settings.tmdbCategories }.takeIf { it.isNotEmpty() }?.let {
+            heroList = it; Tmdb.loadDetailsCache(this, it.map { h -> "${h.type}${h.id}" }).let(heroDetails::putAll); buildHero()
+        }
     }
     if (heroList.isNotEmpty() && System.currentTimeMillis() - heroAt < HERO_TTL_MS) {
         if (if (heroFull()) billboard.visibility != View.VISIBLE else heroRow.childCount == 0) buildHero()
@@ -159,7 +161,7 @@ internal fun MainActivity.refreshHero() {
                 android.util.Log.w("ATV", "Watch Next failed: $e")
                 emptyList()
             } else emptyList()
-            own.ifEmpty { Tmdb.trending(key) }
+            own.ifEmpty { Tmdb.trending(key).filter { it.type in settings.tmdbCategories } }
         } catch (e: Exception) {
             android.util.Log.w("Nooko Launcher", "tmdb trending failed ($e)")
             return@execute
@@ -265,7 +267,8 @@ internal fun MainActivity.showBillboard(i: Int, first: Boolean = false) {
         }
         val ready = bmp != null && (key == null || d != null) && d?.providers.orEmpty().all { posters.get(it.logo) != null }
         ui.post {
-            if (isDestroyed || bbIndex != i) return@post // another title was asked for meanwhile
+            // !resumed: the user already left Home while this fetch was in flight; painting now would steal focus back.
+            if (isDestroyed || !resumed || bbIndex != i) return@post // another title was asked for meanwhile
             if (!ready) {
                 // Not complete: this title is skipped rather than shown half filled in (a few in a row, then it waits for the next turn).
                 android.util.Log.w("ATV", "tmdb title ${h.type}/${h.id} skipped: not fully loaded")
@@ -273,7 +276,12 @@ internal fun MainActivity.showBillboard(i: Int, first: Boolean = false) {
                 return@post
             }
             bbSkips = 0
-            if (d != null) heroDetails[id] = d
+            if (d != null) {
+                heroDetails[id] = d
+                // Trimmed to the current list: next cold start can paint it without a details round-trip (see loadHeroCache).
+                val ids = heroList.map { "${it.type}${it.id}" }
+                Tmdb.saveDetailsCache(this, heroDetails.filterKeys { it in ids })
+            }
             changeBillboard(h, d, bmp, first)
         }
     }

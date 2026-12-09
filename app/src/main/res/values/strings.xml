@@ -83,7 +83,7 @@
     <string name="cw_channels">Channels</string>
     <string name="row_name">Row name</string>
     <string name="watch_next">Android TV Watch Next</string>
-    <string name="watch_next_tab">Watch Next</string>
+    <string name="watch_next_tab">Continue Watching</string>
     <string name="bottom_row">Shows row</string>
     <string name="automatic">Automatic</string>
     <string name="all_on">All on</string>
@@ -386,6 +386,7 @@
     <string name="tmdb_region">Streaming country</string>
     <string name="tmdb_region_device">This TV (%1$s)</string>
     <string name="tmdb_services">My streaming services</string>
+    <string name="tmdb_categories">Categories</string>
     <string name="tmdb_services_none">None picked</string>
     <string name="help_tmdb_region">The country whose streaming services are shown. TMDB lists them per country.</string>
     <string name="help_tmdb_services">The streaming services TMDB lists in your country. Pick the ones you pay for: only those show on a title. With none picked, all of them show.</string>
