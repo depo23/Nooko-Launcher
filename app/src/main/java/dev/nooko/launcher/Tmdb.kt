@@ -150,6 +150,32 @@ internal object Tmdb {
         else Hero(item.optInt("id"), kind, name, item.optString("overview"), "https://image.tmdb.org/t/p/w780$path", item.optDouble("vote_average", 0.0))
     }
 
+    /**
+     * Popular right now on your streaming services (or any, with none chosen), for [categories] ("movie", "tv"): no films only
+     * in theaters, since every title here must have a flatrate, free or ad-supported offer in [region]. Two pages (40) a category.
+     */
+    fun discoverStreaming(key: String, region: String, providerIds: Set<Int>, categories: Set<String>): List<Hero> {
+        val providers = if (providerIds.isEmpty()) "" else "&with_watch_providers=${providerIds.joinToString("|")}"
+        val found = categories.flatMap { type ->
+            (1..2).flatMap { page ->
+                val results = request("discover/$type?page=$page&sort_by=popularity.desc&watch_region=$region" +
+                    "&with_watch_monetization_types=flatrate|free|ads$providers", key)?.getJSONArray("results")
+                    ?: throw IOException("TMDB rejected the key")
+                parseDiscover(results, type)
+            }
+        }
+        return found.distinctBy { it.type to it.id }.shuffled().take(30)
+    }
+
+    /** Like [parseTrending], but for a discover page that is already all one type (discover has no "media_type" field). */
+    fun parseDiscover(results: org.json.JSONArray, type: String): List<Hero> = (0 until results.length()).mapNotNull { i ->
+        val item = results.getJSONObject(i)
+        val name = item.optString(if (type == "movie") "title" else "name")
+        val path = item.optString("backdrop_path")
+        if (name.isEmpty() || !imagePath.matches(path)) null
+        else Hero(item.optInt("id"), type, name, item.optString("overview"), "https://image.tmdb.org/t/p/w780$path", item.optDouble("vote_average", 0.0))
+    }
+
     /** One title as a card: its name, synopsis, score and backdrop; null when TMDB has no backdrop for it. */
     fun hero(type: String, id: Int, key: String): Hero? = request("$type/$id", key)?.let { parseHero(it, type, id) }
 

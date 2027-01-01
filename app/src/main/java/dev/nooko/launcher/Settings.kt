@@ -27,6 +27,11 @@ internal class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getStringSet("tmdb_cats", setOf("movie", "tv"))!!
         set(v) = prefs.edit().putStringSet("tmdb_cats", v.ifEmpty { setOf("movie", "tv") }).apply()
 
+    /** Only titles you can stream now on your services (or any service, none chosen): no films only in theaters. */
+    var tmdbStreamingOnly: Boolean
+        get() = prefs.getBoolean("tmdb_streaming_only", false)
+        set(v) = prefs.edit().putBoolean("tmdb_streaming_only", v).apply()
+
     /** Your own Watch Next list in place of the trending titles. */
     var watchNextOn: Boolean
         get() = prefs.getBoolean("wn_on", false)

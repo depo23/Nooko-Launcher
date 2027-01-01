@@ -387,6 +387,7 @@
     <string name="tmdb_region_device">This TV (%1$s)</string>
     <string name="tmdb_services">My streaming services</string>
     <string name="tmdb_categories">Categories</string>
+    <string name="tmdb_streaming_only">Only what\'s streaming</string>
     <string name="tmdb_services_none">None picked</string>
     <string name="help_tmdb_region">The country whose streaming services are shown. TMDB lists them per country.</string>
     <string name="help_tmdb_services">The streaming services TMDB lists in your country. Pick the ones you pay for: only those show on a title. With none picked, all of them show.</string>

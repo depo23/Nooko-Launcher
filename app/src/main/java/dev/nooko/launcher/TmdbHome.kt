@@ -161,7 +161,10 @@ internal fun MainActivity.refreshHero() {
                 android.util.Log.w("ATV", "Watch Next failed: $e")
                 emptyList()
             } else emptyList()
-            own.ifEmpty { Tmdb.trending(key).filter { it.type in settings.tmdbCategories } }
+            own.ifEmpty {
+                if (settings.tmdbStreamingOnly) Tmdb.discoverStreaming(key, Tmdb.region(prefs), Tmdb.mine(prefs), settings.tmdbCategories)
+                else Tmdb.trending(key).filter { it.type in settings.tmdbCategories }
+            }
         } catch (e: Exception) {
             android.util.Log.w("Nooko Launcher", "tmdb trending failed ($e)")
             return@execute

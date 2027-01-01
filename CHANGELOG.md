@@ -14,6 +14,10 @@ Write every entry in ASD-STE100 Simplified Technical English:
 
 Put changes that are not released under `## Unreleased`. Rename that heading to the version number when you release.
 
+## 1.2.7
+
+- **Only what's streaming.** A new switch, under TMDB artwork, hides films only in theaters and shows what's popular on your streaming services instead.
+
 ## 1.2.6
 
 - **TMDB categories.** Select Films, Series or both for the TMDB row, under TMDB artwork.
